@@ -5,6 +5,7 @@ import os
 
 from hashlib import sha256
 from datetime import datetime
+from urllib.parse import urlparse
 
 from metal_python.api_client import ApiClient
 from metal_python.configuration import Configuration
@@ -14,7 +15,13 @@ class Driver:
     HMAC_BYTES_ENCODING = "utf-8"
     SALT_LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-    def __init__(self, url, bearer, hmac_key, hmac_user="Metal-Admin"):
+    def __init__(self, url, bearer, hmac_key, hmac_user="Metal-Admin", allow_insecure=False):
+        if urlparse(url).scheme == "http" and not allow_insecure:
+            raise ValueError(
+                "refusing to send credentials over plaintext http, "
+                "use an https url or pass allow_insecure=True explicitly"
+            )
+
         self.config = Configuration()
         self.config.host = url
 
